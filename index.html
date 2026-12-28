@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ru" data-seed="indigo" data-mode="light" data-font="system">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restudy · Планировщик учёбы и сна</title>
+
+    <script>
+        (function () {
+            try {
+                var rawPrefs = localStorage.getItem('restudy_m3_prefs_v1');
+                var rawState = localStorage.getItem('restudy_m3_state_v1');
+                var prefs = rawPrefs ? JSON.parse(rawPrefs) : (rawState ? (JSON.parse(rawState).prefs || null) : null);
+                if (prefs) {
+                    if (prefs.seed) document.documentElement.setAttribute('data-seed', prefs.seed);
+                    if (prefs.mode) document.documentElement.setAttribute('data-mode', prefs.mode);
+                    if (prefs.fontFamily) document.documentElement.setAttribute('data-font', prefs.fontFamily);
+                }
+            } catch (e) {}
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "@material/web/": "https://esm.run/@material/web/"
+        }
+    }
+    </script>
+    <script type="module">
+        import '@material/web/all.js';
+        import { styles as typescaleStyles } from '@material/web/typography/md-typescale-styles.js';
+        document.adoptedStyleSheets.push(typescaleStyles.styleSheet);
+    </script>
+
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Шапка сайта: логотип, время и кнопка настроек -->
+        <header class="top-app-bar">
+            <div class="brand-cluster">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z"/></svg>
+                </div>
+                <div>
+                    <div class="brand-title">Restudy</div>
+                    <div class="brand-subtitle">Планировщик учёбы и сна</div>
+                </div>
+            </div>
+
+            <div class="utility-cluster">
+                <div class="clock-pill">
+                    <svg width="16" height="16" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/></svg>
+                    <span id="live-time-display" class="clock-pill-time">--:--</span>
+                </div>
+
+                <md-icon-button id="btn-open-settings" aria-label="Настройки">
+                    <svg width="20" height="20" viewBox="0 -960 960 960" fill="currentColor"><path d="m370-80-16-128q-13-5-24.5-12T307-235l-119 50L78-375l103-78q-1-7-1-13.5v-27q0-6.5 1-13.5L78-585l110-190 119 50q11-8 23-15t24-12l16-128h220l16 128q13 5 24.5 12t22.5 15l119-50 110 190-103 78q1 7 1 13.5v27q0 6.5-2 13.5l103 78-110 190-118-50q-11 8-23 15t-24 12L590-80H370Zm112-260q58 0 99-41t41-99q0-58-41-99t-99-41q-59 0-99.5 41T342-480q0 58 40.5 99t99.5 41Z"/></svg>
+                </md-icon-button>
+            </div>
+        </header>
+
+
+
+        <!-- Этап 1: страница с расписанием на день -->
+        <section id="view-schedule" class="tab-view active">
+            <div id="days-strip" class="days-strip"></div>
+
+            <div class="page-header">
+                <div>
+                    <h1 id="sched-day-title" class="md-typescale-headline-small">Понедельник</h1>
+                    <p class="md-typescale-body-medium page-subtitle">План дня и учебная нагрузка</p>
+                </div>
+                <div id="schedule-actions-cluster" style="display:none; gap:8px; flex-wrap:wrap;">
+                    <md-filled-tonal-button id="btn-open-add-block">
+                        <svg slot="icon" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                        Этап
+                    </md-filled-tonal-button>
+                    <md-outlined-button id="btn-toggle-wizard">Перенастроить</md-outlined-button>
+                    <md-text-button id="btn-clear-day">Сбросить</md-text-button>
+                </div>
+            </div>
+
+            <div id="resource-banner" class="resource-banner base" style="display:none;">
+                <div>
+                    <div id="banner-mode-title" class="resource-mode-title">Базовый режим</div>
+                    <div id="banner-mode-desc" class="resource-mode-desc"></div>
+                </div>
+                <div class="resource-gauge">
+                    <div id="banner-score-val" class="resource-gauge-val">60%</div>
+                    <div class="resource-gauge-lbl">Запас сил</div>
+                </div>
+            </div>
+
+            <!-- Подсказка при первом входе, чтобы загрузить демо-неделю -->
+            <div id="onboarding-demo-banner" class="m3-card m3-card-tonal" style="display:none; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:220px;">
+                    <div class="card-title" style="margin-bottom:4px;">Быстрый старт</div>
+                    <div class="page-subtitle" style="margin-top:0;">Настройте своё расписание ниже или загрузите готовую учебную неделю для примера.</div>
+                </div>
+                <md-filled-tonal-button type="button" id="btn-quick-demo">Загрузить пример недели</md-filled-tonal-button>
+            </div>
+
+            <!-- Пустое состояние: кнопка составить расписание -->
+            <div id="schedule-empty-card" class="m3-card schedule-empty-card" style="display:none;">
+                <div class="schedule-empty-icon">
+                    <svg width="28" height="28" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z"/></svg>
+                </div>
+                <div class="schedule-empty-title">На этот день расписания пока нет</div>
+                <md-filled-button type="button" id="btn-empty-start-wizard" class="schedule-empty-btn">Составить расписание</md-filled-button>
+            </div>
+
+            <!-- Блок настройки расписания (уроки, перемены, секции, домашка) -->
+            <div id="wizard-card" class="m3-card m3-card-tonal">
+                <div class="card-header">
+                    <div id="wizard-card-title" class="card-title">Настройка расписания</div>
+                    
+                </div>
+
+                <form id="wizard-form">
+                    <div class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Школьные уроки</span>
+                            <label class="switch-row">
+                                <span>Есть уроки</span>
+                                <md-switch id="wiz-school-switch" selected></md-switch>
+                            </label>
+                        </div>
+                        <div id="wiz-school-time-box" class="field-grid-2">
+                            <button type="button" id="wiz-school-start-btn" class="time-trigger-card">
+                                <md-ripple></md-ripple>
+                                <span>
+                                    <span class="time-trigger-label">Начало уроков</span>
+                                    <span id="wiz-school-start-display" class="time-trigger-value">08:30</span>
+                                </span>
+                                <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/></svg></span>
+                            </button>
+                            <input type="hidden" id="wiz-school-start" value="08:30">
+
+                            <button type="button" id="wiz-school-end-btn" class="time-trigger-card">
+                                <md-ripple></md-ripple>
+                                <span>
+                                    <span class="time-trigger-label">Окончание уроков</span>
+                                    <span id="wiz-school-end-display" class="time-trigger-value">14:30</span>
+                                </span>
+                                <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/></svg></span>
+                            </button>
+                            <input type="hidden" id="wiz-school-end" value="14:30">
+                        </div>
+                    </div>
+
+                    <div id="wiz-lessons-block" class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Количество уроков</span>
+                        </div>
+                        <md-outlined-select id="wiz-lessons-count" class="full-width" label="Уроков в день" value="6">
+                            <md-select-option value="3"><div slot="headline">3 урока (короткий день)</div></md-select-option>
+                            <md-select-option value="4"><div slot="headline">4 урока</div></md-select-option>
+                            <md-select-option value="5"><div slot="headline">5 уроков</div></md-select-option>
+                            <md-select-option value="6" selected><div slot="headline">6 уроков (стандарт)</div></md-select-option>
+                            <md-select-option value="7"><div slot="headline">7 уроков</div></md-select-option>
+                            <md-select-option value="8"><div slot="headline">8 уроков</div></md-select-option>
+                            <md-select-option value="9"><div slot="headline">9 уроков (профильный день)</div></md-select-option>
+                        </md-outlined-select>
+                    </div>
+
+                    <div id="wiz-breaks-block" class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Перемены</span>
+                            <label class="switch-row">
+                                <span>Одинаковые</span>
+                                <md-switch id="wiz-break-switch" selected></md-switch>
+                            </label>
+                        </div>
+                        <p id="wiz-break-auto-hint" class="page-subtitle" style="margin:0 0 10px; font-size:0.82rem;"></p>
+                        <div id="wiz-fixed-break-box">
+                            <md-outlined-text-field id="wiz-fixed-break-min" class="full-width" type="number" label="Длительность перемены (мин)" value="10" min="5" max="45"></md-outlined-text-field>
+                        </div>
+                    </div>
+
+                    <div class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Кружки и секции</span>
+                            <label class="switch-row">
+                                <span>Есть секции</span>
+                                <md-switch id="wiz-clubs-switch"></md-switch>
+                            </label>
+                        </div>
+                        <div id="wiz-clubs-box" style="display:none;">
+                            <div id="wiz-clubs-list"></div>
+                            <md-filled-tonal-button type="button" id="wiz-add-club-btn">
+                                <svg slot="icon" width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"/></svg>
+                                Добавить секцию
+                            </md-filled-tonal-button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Домашнее задание</span>
+                        </div>
+                        <md-outlined-text-field id="wiz-hw-minutes" class="full-width" type="number" label="Минут на домашку" value="90" min="0" max="300"></md-outlined-text-field>
+                        <md-chip-set id="wiz-hw-chips" style="margin-top:10px;">
+                            <md-assist-chip label="Без ДЗ (0 мин)" data-mins="0"></md-assist-chip>
+                            <md-assist-chip label="45 мин" data-mins="45"></md-assist-chip>
+                            <md-assist-chip label="1 час" data-mins="60"></md-assist-chip>
+                            <md-assist-chip label="1.5 часа" data-mins="90"></md-assist-chip>
+                            <md-assist-chip label="2 часа" data-mins="120"></md-assist-chip>
+                            <md-assist-chip label="3 часа" data-mins="180"></md-assist-chip>
+                        </md-chip-set>
+                    </div>
+
+                    <div class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Отвлекающие факторы</span>
+                            <label class="switch-row">
+                                <span>Учитывать</span>
+                                <md-switch id="wiz-habit-switch" selected></md-switch>
+                            </label>
+                        </div>
+                        <div id="wiz-habit-box">
+                            <div class="field-group">
+                                <md-outlined-select id="wiz-habit-type" class="full-width" label="Основной фактор" value="Телефон / соцсети / короткие видео">
+                                    <md-select-option value="Телефон / соцсети / короткие видео" selected><div slot="headline">Телефон / соцсети / короткие видео</div></md-select-option>
+                                    <md-select-option value="Компьютерные игры"><div slot="headline">Компьютерные игры</div></md-select-option>
+                                    <md-select-option value="Сериалы / YouTube"><div slot="headline">Сериалы / YouTube</div></md-select-option>
+                                    <md-select-option value="Прокрастинация и откладывание дел"><div slot="headline">Прокрастинация и откладывание дел</div></md-select-option>
+                                </md-outlined-select>
+                            </div>
+                            <md-outlined-select id="wiz-habit-duration" class="full-width" label="Потери времени в день" value="60">
+                                <md-select-option value="30"><div slot="headline">Около 30 минут</div></md-select-option>
+                                <md-select-option value="60" selected><div slot="headline">Около 1 часа</div></md-select-option>
+                                <md-select-option value="90"><div slot="headline">Около 1.5 часов</div></md-select-option>
+                                <md-select-option value="120"><div slot="headline">Около 2 часов</div></md-select-option>
+                                <md-select-option value="180"><div slot="headline">3+ часа</div></md-select-option>
+                            </md-outlined-select>
+                        </div>
+                    </div>
+
+                    <div class="wizard-block">
+                        <div class="wizard-block-head">
+                            <span class="wizard-block-title">Применить к дням</span>
+                            <div class="wiz-apply-quick">
+                                <button type="button" class="wiz-quick-link" data-preset="weekdays">Будни</button>
+                                <button type="button" class="wiz-quick-link" data-preset="all">Все</button>
+                            </div>
+                        </div>
+                        <div id="wiz-apply-days" class="wiz-apply-days">
+                            <label class="wiz-day-check"><md-checkbox data-day="mon"></md-checkbox><span>Пн</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="tue"></md-checkbox><span>Вт</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="wed"></md-checkbox><span>Ср</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="thu"></md-checkbox><span>Чт</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="fri"></md-checkbox><span>Пт</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="sat"></md-checkbox><span>Сб</span></label>
+                            <label class="wiz-day-check"><md-checkbox data-day="sun"></md-checkbox><span>Вс</span></label>
+                        </div>
+                    </div>
+
+                    <md-filled-button type="submit" class="full-width">Собрать расписание</md-filled-button>
+                </form>
+            </div>
+
+            <!-- Готовый план дня и статистика нагрузки -->
+            <div id="schedule-content" style="display:none;">
+                <div class="m3-card m3-card-elevated">
+                    <div class="card-header">
+                        <span class="card-title">Баланс нагрузки</span>
+                        <span id="wl-status-badge" class="m3-badge m3-badge-tertiary">Сбалансировано</span>
+                    </div>
+                    <div class="stats-grid-3">
+                        <div class="stat-tile">
+                            <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-120 200-272v-240L40-600l440-240 440 240v320h-80v-276l-80 44v240L480-120Zm0-332 274-148-274-148-274 148 274 148Zm0 241 200-108v-151L480-360 280-470v151l200 108Z"/></svg><span>Учёба</span></div>
+                            <div id="wl-study-val" class="stat-tile-value">0 ч</div>
+                        </div>
+                        <div class="stat-tile">
+                            <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="M160-120v-80h640v80H160Zm160-160q-66 0-113-47t-47-113v-400h640q33 0 56.5 23.5T880-760v120q0 33-23.5 56.5T800-560h-80v120q0 66-47 113t-113 47H320Zm0-80h240q33 0 56.5-23.5T640-440v-320H240v320q0 33 23.5 56.5T320-360Zm400-280h80v-120h-80v120Z"/></svg><span>Отдых</span></div>
+                            <div id="wl-break-val" class="stat-tile-value">0 ч</div>
+                        </div>
+                        <div class="stat-tile">
+                            <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="m612-292 56-56-148-148v-184h-80v216l172 172ZM480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/></svg><span>Всего</span></div>
+                            <div id="wl-total-val" class="stat-tile-value">0 ч</div>
+                        </div>
+                    </div>
+                    <md-linear-progress id="wl-progress-bar" value="0.5" style="width:100%; margin-bottom:10px;"></md-linear-progress>
+                    <div id="wl-note" class="md-typescale-body-medium page-subtitle"></div>
+                </div>
+
+                <div id="habit-summary-card" class="m3-card m3-card-tonal habit-summary-card" style="display:none;">
+                    <div class="habit-summary-row">
+                        <div id="habit-summary-label" class="field-label" style="margin-bottom:2px;">Отвлекающий фактор</div>
+                        <div id="habit-summary-text" class="habit-summary-text"></div>
+                    </div>
+                    <div class="habit-summary-actions">
+                        <md-outlined-button id="btn-habit-to-advisor">План коррекции</md-outlined-button>
+                    </div>
+                </div>
+
+                <div class="m3-card">
+                    <div class="card-header">
+                        <span class="card-title">План дня</span>
+                        <span id="agenda-count-badge" class="m3-badge">0 / 0</span>
+                    </div>
+                    <div id="agenda-list" class="agenda-list"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Этап 2: утренний чек-ин (сон, бодрость и настроение) -->
+        <section id="view-checkin" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <h1 class="md-typescale-headline-small">Утренний чек-ин</h1>
+                    <p class="md-typescale-body-medium page-subtitle">Отметь сон, бодрость и настроение, чтобы подстроить нагрузку на день</p>
+                </div>
+                <span id="ci-status-badge" class="m3-badge m3-badge-tertiary" style="display:none;">Заполнен сегодня</span>
+            </div>
+
+            <form id="checkin-form">
+                <div class="m3-card">
+                    <div class="card-header">
+                        <span class="card-title">Сон</span>
+                        <span id="ci-sleep-duration-badge" class="m3-badge m3-badge-primary">Сон: 8.0 ч</span>
+                    </div>
+                    <div class="field-grid-2" style="margin-bottom:14px;">
+                        <button type="button" id="ci-sleep-start-btn" class="time-trigger-card">
+                            <md-ripple></md-ripple>
+                            <span>
+                                <span class="time-trigger-label">Отбой</span>
+                                <span id="ci-sleep-start-display" class="time-trigger-value">23:00</span>
+                            </span>
+                            <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/></svg></span>
+                        </button>
+                        <input type="hidden" id="ci-sleep-start" value="23:00">
+
+                        <button type="button" id="ci-sleep-end-btn" class="time-trigger-card">
+                            <md-ripple></md-ripple>
+                            <span>
+                                <span class="time-trigger-label">Подъём</span>
+                                <span id="ci-sleep-end-display" class="time-trigger-value">07:00</span>
+                            </span>
+                            <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+                        </button>
+                        <input type="hidden" id="ci-sleep-end" value="07:00">
+                    </div>
+
+                    <div class="slider-header">
+                        <span class="field-label" style="margin-bottom:0;">Бодрость</span>
+                        <span id="ci-alertness-readout" class="slider-readout">3 / 5</span>
+                    </div>
+                    <md-slider id="ci-alertness" min="1" max="5" step="1" ticks value="3" style="width:100%;"></md-slider>
+                    <div class="slider-ticks">
+                        <span>1: Недосып</span>
+                        <span>3: Норма</span>
+                        <span>5: Максимум</span>
+                    </div>
+                    <div class="settings-row" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--md-sys-color-outline-variant);">
+                        <span>В комнате было душно</span>
+                        <md-switch id="ci-stuffy-switch"></md-switch>
+                    </div>
+                </div>
+
+                <div class="m3-card">
+                    <div class="card-header">
+                        <span class="card-title">Настроение</span>
+                        
+                    </div>
+                    <md-chip-set id="ci-mood-chips">
+                        <md-filter-chip label="Полон сил" data-mood="energized"></md-filter-chip>
+                        <md-filter-chip label="Спокоен" data-mood="calm"></md-filter-chip>
+                        <md-filter-chip label="Тревожен" data-mood="anxious"></md-filter-chip>
+                        <md-filter-chip label="Подавлен" data-mood="depressed"></md-filter-chip>
+                    </md-chip-set>
+                </div>
+
+                <div class="m3-card">
+                    <div class="card-header">
+                        <span class="card-title">Что сегодня напрягает</span>
+                        
+                    </div>
+                    <md-chip-set id="ci-trigger-chips">
+                        <md-filter-chip label="Контрольная / Экзамен" data-trigger="exam"></md-filter-chip>
+                        <md-filter-chip label="Перегруз секциями" data-trigger="overload"></md-filter-chip>
+                        <md-filter-chip label="Хронический недосып" data-trigger="sleep_debt"></md-filter-chip>
+                        <md-filter-chip label="Плохая оценка" data-trigger="bad_grade"></md-filter-chip>
+                        <md-filter-chip label="Конфликт" data-trigger="conflict"></md-filter-chip>
+                        <md-filter-chip label="Самочувствие" data-trigger="health"></md-filter-chip>
+                        <md-filter-chip label="Семейные дела" data-trigger="family"></md-filter-chip>
+                        <md-filter-chip label="Другое давление" data-trigger="other"></md-filter-chip>
+                    </md-chip-set>
+                </div>
+
+                <md-filled-button type="submit" class="full-width">Рассчитать ресурс и сохранить</md-filled-button>
+            </form>
+        </section>
+
+        <!-- Этап 3: аналитика и график за неделю -->
+        <section id="view-analytics" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <h1 class="md-typescale-headline-small">Аналитика</h1>
+                    <p class="md-typescale-body-medium page-subtitle">Динамика сна, запаса сил и выполнения плана</p>
+                </div>
+                <span id="an-days-badge" class="m3-badge">0 дн.</span>
+            </div>
+
+            <div id="analytics-empty-card" class="m3-card m3-card-tonal" style="text-align:center; padding:28px 18px;">
+                <p style="font-weight:600; margin-bottom:6px;">Пока нет сохранённых чек-инов</p>
+                <p class="page-subtitle" style="margin-bottom:16px;">Отметьте утреннее самочувствие или загрузите учебную неделю для примера, чтобы увидеть графики.</p>
+                <md-filled-button id="btn-load-demo-empty">Загрузить пример недели</md-filled-button>
+            </div>
+
+            <div id="analytics-data-wrap" style="display:none;">
+                <div class="stats-grid-3">
+                    <div class="stat-tile">
+                        <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="m422-232 207-248H469l29-227-185 267h139l-30 208ZM320-80l40-280H160l360-520h80l-40 320h240L400-80h-80Z"/></svg><span>Запас сил</span></div>
+                        <div id="an-avg-r" class="stat-tile-value">0%</div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="M80-200v-480h80v280h320v-200h320q33 0 56.5 23.5T880-520v320h-80v-120H160v120H80Zm240-240q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35Z"/></svg><span>Средний сон</span></div>
+                        <div id="an-avg-sleep" class="stat-tile-value">0 ч</div>
+                    </div>
+                    <div class="stat-tile">
+                        <div class="stat-tile-label"><svg class="stat-ico" viewBox="0 -960 960 960" fill="currentColor"><path d="m424-296 282-282-56-56-226 226-114-114-56 56 170 170Zm56 216q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Z"/></svg><span>Выполнено</span></div>
+                        <div id="an-completion" class="stat-tile-value">0 / 0</div>
+                    </div>
+                </div>
+
+                <div id="analytics-progress-card" class="m3-card m3-card-elevated">
+                    <div class="card-header">
+                        <span class="card-title">Прогресс за всё время</span>
+                        <span id="an-progress-span" class="m3-badge">Старт</span>
+                    </div>
+                    <div id="an-progress-list" class="an-progress-list"></div>
+                </div>
+
+                <div id="analytics-day1-card" class="m3-card m3-card-tonal an-day1-hint">
+                    <p style="font-weight:600; margin:0;">Точка отсчёта записана (День 1)</p>
+                    <p class="page-subtitle" style="margin:0;">Завтра после утреннего чек-ина появится второй замер, и здесь сразу построится диаграмма изменений: как растут твой сон, силы и настроение.</p>
+                    <md-filled-tonal-button id="btn-load-demo-day1">Посмотреть пример недели</md-filled-tonal-button>
+                </div>
+
+                <div id="analytics-charts-wrap">
+                    <div class="m3-card m3-card-elevated">
+                        <div class="card-header">
+                            <span class="card-title">Как меняется твой сон (ч)</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="trend-chart-canvas"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="m3-card m3-card-elevated">
+                        <div class="card-header">
+                            <span class="card-title">Запас сил и настроение (%)</span>
+                        </div>
+                        <div class="chart-box">
+                            <canvas id="mood-chart-canvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="m3-card m3-card-tonal">
+                    <div class="card-header">
+                        <span class="card-title">Разбор недели</span>
+                        
+                    </div>
+                    <div id="analytics-findings-list" class="advisor-list"></div>
+                </div>
+            </div>
+
+            <div class="m3-card">
+                <div class="card-header">
+                    <span class="card-title">Данные и резервная копия</span>
+                    
+                </div>
+                <p class="md-typescale-body-medium page-subtitle" style="margin-bottom:14px;">Все записи хранятся только в твоём браузере. Можно скачать резервную копию или перенести данные на другое устройство.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                    <md-filled-tonal-button id="btn-load-demo">Пример недели</md-filled-tonal-button>
+                    <md-outlined-button id="btn-export-json">Экспорт JSON</md-outlined-button>
+                    <md-outlined-button id="btn-import-json">Импорт JSON</md-outlined-button>
+                    <md-text-button id="btn-reset-all">Очистить всё</md-text-button>
+                </div>
+                <input type="file" id="import-json-input" accept=".json,application/json" style="display:none;">
+            </div>
+        </section>
+
+        <!-- Этап 4: советы по сну и учёбе + калькулятор -->
+        <section id="view-advisor" class="tab-view">
+            <div class="page-header">
+                <div>
+                    <h1 class="md-typescale-headline-small">Советы и расчёт</h1>
+                    <p class="md-typescale-body-medium page-subtitle">Подсказки под твой сон, режим и нагрузку</p>
+                </div>
+                
+            </div>
+
+            <div class="m3-card m3-card-tonal">
+                <div class="card-header">
+                    <span class="card-title">Рекомендации на сегодня</span>
+                </div>
+                <div id="advisor-daily-list" class="advisor-list"></div>
+            </div>
+
+            <div class="m3-card">
+                <div class="card-header">
+                    <span class="card-title">Прогноз запаса сил по сну</span>
+                </div>
+                <div class="field-grid-2" style="margin-bottom:12px;">
+                    <button type="button" id="sim-bed-btn" class="time-trigger-card">
+                        <md-ripple></md-ripple>
+                        <span>
+                            <span class="time-trigger-label">Если лечь в</span>
+                            <span id="sim-bed-display" class="time-trigger-value">23:00</span>
+                        </span>
+                        <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 -960 960 960" fill="currentColor"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q14 0 27.5 1t26.5 3q-41 29-65.5 75.5T444-660q0 90 63 153t153 63q55 0 101-24.5t75-65.5q2 13 3 26.5t1 27.5q0 150-105 255T480-120Z"/></svg></span>
+                    </button>
+                    <input type="hidden" id="sim-bed" value="23:00">
+
+                    <button type="button" id="sim-wake-btn" class="time-trigger-card">
+                        <md-ripple></md-ripple>
+                        <span>
+                            <span class="time-trigger-label">И встать в</span>
+                            <span id="sim-wake-display" class="time-trigger-value">07:00</span>
+                        </span>
+                        <span class="time-trigger-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg></span>
+                    </button>
+                    <input type="hidden" id="sim-wake" value="07:00">
+                </div>
+                <div class="field-group">
+                    <md-outlined-select id="sim-mood" class="full-width" label="Ожидаемое состояние" value="calm">
+                        <md-select-option value="energized"><div slot="headline">Полон сил</div></md-select-option>
+                        <md-select-option value="calm" selected><div slot="headline">Спокоен</div></md-select-option>
+                        <md-select-option value="anxious"><div slot="headline">Тревожен</div></md-select-option>
+                    </md-outlined-select>
+                </div>
+                <div id="sim-result" class="m3-badge m3-badge-primary" style="width:100%; justify-content:center; padding:10px;"></div>
+            </div>
+
+            <div class="m3-card">
+                <div class="card-header">
+                    <span class="card-title">Частые вопросы</span>
+                </div>
+                <md-chip-set id="advisor-topic-chips">
+                    <md-assist-chip label="Как успеть ДЗ?" data-q="Как успеть ДЗ сегодня?"></md-assist-chip>
+                    <md-assist-chip label="Когда лечь спать?" data-q="Когда лучше лечь спать?"></md-assist-chip>
+                    <md-assist-chip label="Борьба с привычками" data-q="Как убрать залипание и привычки?"></md-assist-chip>
+                    <md-assist-chip label="Почему такой запас сил?" data-q="Почему такой запас сил?"></md-assist-chip>
+                </md-chip-set>
+                <div id="qa-feed" class="qa-feed"></div>
+                <form id="qa-form" style="display:flex; gap:8px; align-items:center;">
+                    <md-outlined-text-field id="qa-input" style="flex:1;" label="Вопрос по расписанию или сну" required></md-outlined-text-field>
+                    <md-filled-button type="submit">Узнать</md-filled-button>
+                </form>
+            </div>
+        </section>
+
+        <footer class="app-footer">
+            <span>Restudy · Планировщик учёбы и сна</span>
+            <span>Данные сохраняются только локально в вашем браузере</span>
+        </footer>
+    </div>
+
+    <!-- Окно выбора времени (циферблат) -->
+    <md-dialog id="clock-md-dialog">
+        <div slot="headline" id="clock-dialog-title">Выберите время</div>
+        <div slot="content">
+            <div class="clock-readout">
+                <button type="button" id="clock-hours-btn" class="clock-part-btn active">08</button>
+                <span class="clock-sep">:</span>
+                <button type="button" id="clock-minutes-btn" class="clock-part-btn">30</button>
+            </div>
+            <div class="clock-dial-box">
+                <svg id="clock-dial-svg" class="clock-dial-svg" viewBox="0 0 230 230">
+                    <circle cx="115" cy="115" r="105" fill="var(--md-sys-color-surface-container-lowest)" stroke="var(--md-sys-color-outline-variant)" stroke-width="1.5"/>
+                    <g id="clock-hand-group">
+                        <line id="clock-hand-line" x1="115" y1="115" x2="115" y2="33" stroke="var(--md-sys-color-primary)" stroke-width="2.5"/>
+                        <circle id="clock-hand-circle" cx="115" cy="33" r="15" fill="var(--md-sys-color-primary)"/>
+                    </g>
+                    <circle cx="115" cy="115" r="4" fill="var(--md-sys-color-primary)"/>
+                    <g id="clock-numbers-group"></g>
+                </svg>
+            </div>
+            <div id="clock-presets" class="clock-presets"></div>
+        </div>
+        <div slot="actions">
+            <md-text-button id="clock-cancel-btn">Отмена</md-text-button>
+            <md-filled-button id="clock-apply-btn">Готово</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Окно добавления своего дела в расписание -->
+    <md-dialog id="add-block-md-dialog">
+        <div slot="headline">Добавить этап в расписание</div>
+        <form slot="content" id="add-block-form" style="display:flex; flex-direction:column; gap:12px;">
+            <md-outlined-text-field id="add-block-title" label="Название этапа" placeholder="Например: Подготовка к олимпиаде" required></md-outlined-text-field>
+            <md-outlined-select id="add-block-type" label="Категория" value="homework">
+                <md-select-option value="homework" selected><div slot="headline">Домашнее задание</div></md-select-option>
+                <md-select-option value="club"><div slot="headline">Секция / Кружок</div></md-select-option>
+                <md-select-option value="rest"><div slot="headline">Отдых / Перерыв</div></md-select-option>
+                <md-select-option value="school"><div slot="headline">Школа</div></md-select-option>
+                <md-select-option value="other"><div slot="headline">Другое</div></md-select-option>
+            </md-outlined-select>
+            <div class="field-grid-2">
+                <button type="button" id="add-block-start-btn" class="time-trigger-card">
+                    <md-ripple></md-ripple>
+                    <span>
+                        <span class="time-trigger-label">Начало</span>
+                        <span id="add-block-start-display" class="time-trigger-value">18:00</span>
+                    </span>
+                </button>
+                <input type="hidden" id="add-block-start" value="18:00">
+
+                <button type="button" id="add-block-end-btn" class="time-trigger-card">
+                    <md-ripple></md-ripple>
+                    <span>
+                        <span class="time-trigger-label">Конец</span>
+                        <span id="add-block-end-display" class="time-trigger-value">18:45</span>
+                    </span>
+                </button>
+                <input type="hidden" id="add-block-end" value="18:45">
+            </div>
+        </form>
+        <div slot="actions">
+            <md-text-button id="add-block-cancel-btn">Отмена</md-text-button>
+            <md-filled-button type="submit" form="add-block-form">Добавить</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Окно настроек (тема, цвета, шрифт, уведомления) -->
+    <md-dialog id="settings-md-dialog">
+        <div slot="headline">Настройки</div>
+        <div slot="content" class="settings-dialog-content">
+            <div class="settings-section">
+                <div class="settings-section-title">Тема оформления</div>
+                <md-chip-set id="settings-mode-chips">
+                    <md-filter-chip label="Светлая" data-mode="light"></md-filter-chip>
+                    <md-filter-chip label="Тёмная" data-mode="dark"></md-filter-chip>
+                </md-chip-set>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Цветовая палитра</div>
+                <md-chip-set id="settings-seed-chips">
+                    <md-filter-chip label="Индиго" data-seed="indigo"></md-filter-chip>
+                    <md-filter-chip label="Шалфей" data-seed="sage"></md-filter-chip>
+                    <md-filter-chip label="Эспрессо" data-seed="espresso"></md-filter-chip>
+                    <md-filter-chip label="Ягода" data-seed="berry"></md-filter-chip>
+                </md-chip-set>
+            </div>
+
+            <div class="settings-section">
+                <div class="settings-section-title">Интерфейс</div>
+                <div class="settings-row">
+                    <span>Шрифт Grach</span>
+                    <md-switch id="settings-font-switch"></md-switch>
+                </div>
+                <div class="settings-row">
+                    <span>Скрывать выполненные этапы</span>
+                    <md-switch id="settings-hide-done-switch"></md-switch>
+                </div>
+                <div class="settings-row">
+                    <span>Показывать привычки в расписании</span>
+                    <md-switch id="settings-habit-switch" selected></md-switch>
+                </div>
+                <div class="settings-row">
+                    <span>Уведомления о начале и конце</span>
+                    <md-switch id="settings-notify-switch"></md-switch>
+                </div>
+                <div id="settings-notify-note" class="settings-note">Напоминания за 10 мин до начала и опрос после завершения. Кнопки в шторке работают на HTTPS.</div>
+                <div style="margin-top:12px;">
+                    <md-outlined-button id="settings-tour-btn" class="full-width">Пройти мини-обучение</md-outlined-button>
+                </div>
+            </div>
+
+            <div class="settings-section" style="border-bottom:none; padding-bottom:0;">
+                <md-outlined-select id="tz-select" class="full-width" label="Часовой пояс" value="Europe/Moscow">
+                    <md-select-option value="Europe/Moscow" selected><div slot="headline">Москва (UTC+3)</div></md-select-option>
+                    <md-select-option value="Europe/Kaliningrad"><div slot="headline">Калининград (UTC+2)</div></md-select-option>
+                    <md-select-option value="Europe/Samara"><div slot="headline">Самара (UTC+4)</div></md-select-option>
+                    <md-select-option value="Asia/Yekaterinburg"><div slot="headline">Екатеринбург (UTC+5)</div></md-select-option>
+                    <md-select-option value="Asia/Omsk"><div slot="headline">Омск (UTC+6)</div></md-select-option>
+                    <md-select-option value="Asia/Novosibirsk"><div slot="headline">Новосибирск (UTC+7)</div></md-select-option>
+                    <md-select-option value="Asia/Irkutsk"><div slot="headline">Иркутск (UTC+8)</div></md-select-option>
+                    <md-select-option value="Asia/Vladivostok"><div slot="headline">Владивосток (UTC+10)</div></md-select-option>
+                </md-outlined-select>
+            </div>
+        </div>
+        <div slot="actions">
+            <md-filled-button id="settings-close-btn">Готово</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Окно подтверждения, когда этап закончился -->
+    <md-dialog id="block-confirm-md-dialog">
+        <div slot="headline">Этап завершился</div>
+        <div slot="content">
+            <div id="block-confirm-title" style="font-weight:600; color:var(--md-sys-color-on-surface); margin-bottom:4px;"></div>
+            <div id="block-confirm-time" style="font-size:0.85rem; color:var(--md-sys-color-on-surface-variant);">Как прошёл этот этап?</div>
+        </div>
+        <div slot="actions">
+            <md-text-button id="block-confirm-skip-btn">Пропустил</md-text-button>
+            <md-text-button id="block-confirm-no-btn">Ещё нет</md-text-button>
+            <md-filled-button id="block-confirm-done-btn">Прошло</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Мини-обучение при первом запуске -->
+    <md-dialog id="onboarding-tour-dialog">
+        <div slot="headline" class="tour-head">
+            <span id="tour-step-badge" class="m3-badge m3-badge-primary">1 / 4</span>
+            <span id="tour-title">Добро пожаловать в Restudy</span>
+        </div>
+        <div slot="content" class="tour-content">
+            <div class="tour-viewport">
+                <div id="tour-slide" class="tour-slide">
+                    <div id="tour-icon-wrap" class="tour-icon-wrap"></div>
+                    <p id="tour-text" class="tour-text"></p>
+                </div>
+            </div>
+            <div id="tour-dots" class="tour-dots"></div>
+        </div>
+        <div slot="actions">
+            <md-text-button id="tour-skip-btn">Пропустить</md-text-button>
+            <md-filled-button id="tour-next-btn">Далее</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Обычное окно подтверждения (сброс/очистка) -->
+    <md-dialog id="confirm-md-dialog">
+        <div slot="headline" id="confirm-dialog-title">Подтверждение</div>
+        <div slot="content" id="confirm-dialog-body"></div>
+        <div slot="actions">
+            <md-text-button id="confirm-cancel-btn">Отмена</md-text-button>
+            <md-filled-button id="confirm-ok-btn">Подтвердить</md-filled-button>
+        </div>
+    </md-dialog>
+
+    <!-- Этап 5: нижняя панель переключения вкладок -->
+    <nav id="bottom-nav" class="floating-bottom-nav" aria-label="Навигация">
+        <button type="button" class="bottom-nav-item" data-tab="checkin" aria-label="Чек-ин">
+            <md-ripple></md-ripple>
+            <svg class="bottom-nav-icon" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.4M12 19.6V22M4.93 4.93l1.7 1.7M17.37 17.37l1.7 1.7M2 12h2.4M19.6 12H22M4.93 19.07l1.7-1.7M17.37 6.63l1.7-1.7" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+            <span class="bottom-nav-label">Чек-ин</span>
+        </button>
+        <button type="button" class="bottom-nav-item active" data-tab="schedule" aria-label="Расписание">
+            <md-ripple></md-ripple>
+            <svg class="bottom-nav-icon" viewBox="0 -960 960 960" fill="currentColor"><path d="M200-80q-33 0-56.5-23.5T120-160v-560q0-33 23.5-56.5T200-800h40v-80h80v80h320v-80h80v80h40q33 0 56.5 23.5T840-720v560q0 33-23.5 56.5T760-80H200Zm0-80h560v-400H200v400Z"/></svg>
+            <span class="bottom-nav-label">Расписание</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="analytics" aria-label="Аналитика">
+            <md-ripple></md-ripple>
+            <svg class="bottom-nav-icon" viewBox="0 -960 960 960" fill="currentColor"><path d="M640-160v-280h160v280H640Zm-240 0v-640h160v640H400Zm-240 0v-440h160v440H160Z"/></svg>
+            <span class="bottom-nav-label">Аналитика</span>
+        </button>
+        <button type="button" class="bottom-nav-item" data-tab="advisor" aria-label="Советы">
+            <md-ripple></md-ripple>
+            <svg class="bottom-nav-icon" viewBox="0 -960 960 960" fill="currentColor"><path d="M440-280h80v-240h-80v240Zm40-320q17 0 28.5-11.5T520-640q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640q0 17 11.5 28.5T480-600Zm0 520q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>
+            <span class="bottom-nav-label">Советы</span>
+        </button>
+    </nav>
+
+    <!-- Всплывающее уведомление снизу -->
+    <div id="m3-snackbar" class="m3-snackbar" role="status" aria-live="polite"></div>
+
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/scheduler.js"></script>
+    <script defer src="js/advisor.js"></script>
+    <script defer src="js/clock-picker.js"></script>
+    <script defer src="js/app.js"></script>
+</body>
+</html>
