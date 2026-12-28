@@ -1,0 +1,367 @@
+/* Цвета и шрифты для тем оформления */
+
+@font-face {
+    font-family: 'Grach';
+    src: url('../fonts/Grach_Regular.otf') format('opentype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --md-sys-typescale-font-plain: 'Grach', 'Golos Text', 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --md-sys-typescale-font-mono: 'Grach', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    --md-sys-shape-corner-xs: 4px;
+    --md-sys-shape-corner-sm: 6px;
+    --md-sys-shape-corner-md: 8px;
+    --md-sys-shape-corner-lg: 10px;
+    --md-sys-shape-corner-xl: 12px;
+    --md-sys-shape-corner-full: 9999px;
+
+    --md-sys-motion-easing-standard: cubic-bezier(0.2, 0.0, 0, 1.0);
+    --md-sys-motion-easing-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1.0);
+    --md-sys-motion-duration-short: 180ms;
+    --md-sys-motion-duration-medium: 300ms;
+
+    --md-sys-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px 1px rgba(0, 0, 0, 0.04);
+    --md-sys-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 6px 2px rgba(0, 0, 0, 0.05);
+    --md-sys-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+/* Синяя тема (светлая) */
+:root,
+[data-seed="indigo"][data-mode="light"] {
+    --md-sys-color-primary: #3B5BA9;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #DAE2FF;
+    --md-sys-color-on-primary-container: #001848;
+
+    --md-sys-color-secondary: #585E71;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #DCE2F9;
+    --md-sys-color-on-secondary-container: #151B2C;
+
+    --md-sys-color-tertiary: #236B48;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #AAF3C6;
+    --md-sys-color-on-tertiary-container: #002111;
+
+    --md-sys-color-error: #BA1A1A;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+
+    --md-sys-color-warning: #8C5000;
+    --md-sys-color-warning-container: #FFDCBE;
+    --md-sys-color-on-warning-container: #2D1600;
+
+    --md-sys-color-background: #F2F1EC;
+    --md-sys-color-on-background: #1A1B21;
+    --md-sys-color-surface: #F2F1EC;
+    --md-sys-color-on-surface: #1A1B21;
+    --md-sys-color-on-surface-variant: #44464F;
+
+    --md-sys-color-surface-container-lowest: #F9F8F4;
+    --md-sys-color-surface-container-low: #F5F4EF;
+    --md-sys-color-surface-container: #ECEAE3;
+    --md-sys-color-surface-container-high: #E4E2DA;
+    --md-sys-color-surface-container-highest: #DBD9D0;
+
+    --md-sys-color-outline: #757780;
+    --md-sys-color-outline-variant: #C5C6D0;
+}
+
+/* Синяя тема (тёмная) */
+[data-seed="indigo"][data-mode="dark"] {
+    --md-sys-color-primary: #B2C5FF;
+    --md-sys-color-on-primary: #002B74;
+    --md-sys-color-primary-container: #274995;
+    --md-sys-color-on-primary-container: #DAE2FF;
+
+    --md-sys-color-secondary: #C0C6DD;
+    --md-sys-color-on-secondary: #2A3042;
+    --md-sys-color-secondary-container: #404659;
+    --md-sys-color-on-secondary-container: #DCE2F9;
+
+    --md-sys-color-tertiary: #8ED6AB;
+    --md-sys-color-on-tertiary: #003920;
+    --md-sys-color-tertiary-container: #135737;
+    --md-sys-color-on-tertiary-container: #AAF3C6;
+
+    --md-sys-color-error: #FFB4AB;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000A;
+    --md-sys-color-on-error-container: #FFDAD6;
+
+    --md-sys-color-warning: #FFB870;
+    --md-sys-color-warning-container: #6A3B00;
+    --md-sys-color-on-warning-container: #FFDCBE;
+
+    --md-sys-color-background: #1C1E26;
+    --md-sys-color-on-background: #E5E6EF;
+    --md-sys-color-surface: #1C1E26;
+    --md-sys-color-on-surface: #E5E6EF;
+    --md-sys-color-on-surface-variant: #C4C6D2;
+
+    --md-sys-color-surface-container-lowest: #21232C;
+    --md-sys-color-surface-container-low: #252731;
+    --md-sys-color-surface-container: #2A2D38;
+    --md-sys-color-surface-container-high: #323542;
+    --md-sys-color-surface-container-highest: #3B3F4D;
+
+    --md-sys-color-outline: #8E909D;
+    --md-sys-color-outline-variant: #464956;
+}
+
+/* Зелёная тема (светлая) */
+[data-seed="sage"][data-mode="light"] {
+    --md-sys-color-primary: #1B6B51;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #A5F2D2;
+    --md-sys-color-on-primary-container: #002116;
+
+    --md-sys-color-secondary: #4C6358;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #CEE9DA;
+    --md-sys-color-on-secondary-container: #092017;
+
+    --md-sys-color-tertiary: #3E6374;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #C1E8FC;
+    --md-sys-color-on-tertiary-container: #001F2A;
+
+    --md-sys-color-error: #BA1A1A;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+
+    --md-sys-color-warning: #8C5000;
+    --md-sys-color-warning-container: #FFDCBE;
+    --md-sys-color-on-warning-container: #2D1600;
+
+    --md-sys-color-background: #F1F3EE;
+    --md-sys-color-on-background: #171D1A;
+    --md-sys-color-surface: #F1F3EE;
+    --md-sys-color-on-surface: #171D1A;
+    --md-sys-color-on-surface-variant: #404943;
+
+    --md-sys-color-surface-container-lowest: #F9F8F4;
+    --md-sys-color-surface-container-low: #EFF5F0;
+    --md-sys-color-surface-container: #EAEFEA;
+    --md-sys-color-surface-container-high: #E4EAE5;
+    --md-sys-color-surface-container-highest: #DEE4DF;
+
+    --md-sys-color-outline: #707973;
+    --md-sys-color-outline-variant: #BFC9C2;
+}
+
+/* Зелёная тема (тёмная) */
+[data-seed="sage"][data-mode="dark"] {
+    --md-sys-color-primary: #8AD6B6;
+    --md-sys-color-on-primary: #003828;
+    --md-sys-color-primary-container: #0B5640;
+    --md-sys-color-on-primary-container: #A5F2D2;
+
+    --md-sys-color-secondary: #B3CCBF;
+    --md-sys-color-on-secondary: #1E352B;
+    --md-sys-color-secondary-container: #354B41;
+    --md-sys-color-on-secondary-container: #CEE9DA;
+
+    --md-sys-color-tertiary: #A6CCE0;
+    --md-sys-color-on-tertiary: #093544;
+    --md-sys-color-tertiary-container: #254B5C;
+    --md-sys-color-on-tertiary-container: #C1E8FC;
+
+    --md-sys-color-error: #FFB4AB;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000A;
+    --md-sys-color-on-error-container: #FFDAD6;
+
+    --md-sys-color-warning: #FFB870;
+    --md-sys-color-warning-container: #6A3B00;
+    --md-sys-color-on-warning-container: #FFDCBE;
+
+    --md-sys-color-background: #1B211E;
+    --md-sys-color-on-background: #E1E7E3;
+    --md-sys-color-surface: #1B211E;
+    --md-sys-color-on-surface: #E1E7E3;
+    --md-sys-color-on-surface-variant: #BFC9C2;
+
+    --md-sys-color-surface-container-lowest: #202723;
+    --md-sys-color-surface-container-low: #242C28;
+    --md-sys-color-surface-container: #29322D;
+    --md-sys-color-surface-container-high: #313B36;
+    --md-sys-color-surface-container-highest: #3A453F;
+
+    --md-sys-color-outline: #89938C;
+    --md-sys-color-outline-variant: #434E48;
+}
+
+/* Коричневая тема (светлая) */
+[data-seed="espresso"][data-mode="light"] {
+    --md-sys-color-primary: #855318;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #FFDCBD;
+    --md-sys-color-on-primary-container: #2C1600;
+
+    --md-sys-color-secondary: #725A42;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #FEDDBE;
+    --md-sys-color-on-secondary-container: #291806;
+
+    --md-sys-color-tertiary: #56633B;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #DAE9B6;
+    --md-sys-color-on-tertiary-container: #141F01;
+
+    --md-sys-color-error: #BA1A1A;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+
+    --md-sys-color-warning: #8C5000;
+    --md-sys-color-warning-container: #FFDCBE;
+    --md-sys-color-on-warning-container: #2D1600;
+
+    --md-sys-color-background: #F4F1EC;
+    --md-sys-color-on-background: #211A14;
+    --md-sys-color-surface: #F4F1EC;
+    --md-sys-color-on-surface: #211A14;
+    --md-sys-color-on-surface-variant: #51443A;
+
+    --md-sys-color-surface-container-lowest: #F9F8F4;
+    --md-sys-color-surface-container-low: #FBF2EB;
+    --md-sys-color-surface-container: #F5ECE5;
+    --md-sys-color-surface-container-high: #EFE6E0;
+    --md-sys-color-surface-container-highest: #EAE1DA;
+
+    --md-sys-color-outline: #837468;
+    --md-sys-color-outline-variant: #D5C3B5;
+}
+
+/* Коричневая тема (тёмная) */
+[data-seed="espresso"][data-mode="dark"] {
+    --md-sys-color-primary: #FCB975;
+    --md-sys-color-on-primary: #4A2800;
+    --md-sys-color-primary-container: #6E4108;
+    --md-sys-color-on-primary-container: #FFDCBD;
+
+    --md-sys-color-secondary: #E0C1A3;
+    --md-sys-color-on-secondary: #402C18;
+    --md-sys-color-secondary-container: #58432C;
+    --md-sys-color-on-secondary-container: #FEDDBE;
+
+    --md-sys-color-tertiary: #BECC9B;
+    --md-sys-color-on-tertiary: #293411;
+    --md-sys-color-tertiary-container: #3F4B25;
+    --md-sys-color-on-tertiary-container: #DAE9B6;
+
+    --md-sys-color-error: #FFB4AB;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000A;
+    --md-sys-color-on-error-container: #FFDAD6;
+
+    --md-sys-color-warning: #FFB870;
+    --md-sys-color-warning-container: #6A3B00;
+    --md-sys-color-on-warning-container: #FFDCBE;
+
+    --md-sys-color-background: #231D18;
+    --md-sys-color-on-background: #EDE3DC;
+    --md-sys-color-surface: #231D18;
+    --md-sys-color-on-surface: #EDE3DC;
+    --md-sys-color-on-surface-variant: #D5C3B5;
+
+    --md-sys-color-surface-container-lowest: #28221D;
+    --md-sys-color-surface-container-low: #2D2621;
+    --md-sys-color-surface-container: #332B25;
+    --md-sys-color-surface-container-high: #3C332D;
+    --md-sys-color-surface-container-highest: #463C35;
+
+    --md-sys-color-outline: #9E8E81;
+    --md-sys-color-outline-variant: #55483E;
+}
+
+/* Фиолетовая тема (светлая) */
+[data-seed="berry"][data-mode="light"] {
+    --md-sys-color-primary: #7B4A7E;
+    --md-sys-color-on-primary: #FFFFFF;
+    --md-sys-color-primary-container: #FFD6FE;
+    --md-sys-color-on-primary-container: #310837;
+
+    --md-sys-color-secondary: #6A5969;
+    --md-sys-color-on-secondary: #FFFFFF;
+    --md-sys-color-secondary-container: #F2DCF0;
+    --md-sys-color-on-secondary-container: #241725;
+
+    --md-sys-color-tertiary: #2C6A5B;
+    --md-sys-color-on-tertiary: #FFFFFF;
+    --md-sys-color-tertiary-container: #B0F0DE;
+    --md-sys-color-on-tertiary-container: #002019;
+
+    --md-sys-color-error: #BA1A1A;
+    --md-sys-color-on-error: #FFFFFF;
+    --md-sys-color-error-container: #FFDAD6;
+    --md-sys-color-on-error-container: #410002;
+
+    --md-sys-color-warning: #8C5000;
+    --md-sys-color-warning-container: #FFDCBE;
+    --md-sys-color-on-warning-container: #2D1600;
+
+    --md-sys-color-background: #FFF7FA;
+    --md-sys-color-on-background: #1F1A1F;
+    --md-sys-color-surface: #FFF7FA;
+    --md-sys-color-on-surface: #1F1A1F;
+    --md-sys-color-on-surface-variant: #4D444C;
+
+    --md-sys-color-surface-container-lowest: #F9F8F4;
+    --md-sys-color-surface-container-low: #FAF1F7;
+    --md-sys-color-surface-container: #F4EBF1;
+    --md-sys-color-surface-container-high: #EFE5EB;
+    --md-sys-color-surface-container-highest: #E9E0E6;
+
+    --md-sys-color-outline: #7E747D;
+    --md-sys-color-outline-variant: #CFC3CD;
+}
+
+/* Фиолетовая тема (тёмная) */
+[data-seed="berry"][data-mode="dark"] {
+    --md-sys-color-primary: #EBB2EB;
+    --md-sys-color-on-primary: #491D4D;
+    --md-sys-color-primary-container: #643668;
+    --md-sys-color-on-primary-container: #FFD6FE;
+
+    --md-sys-color-secondary: #D5C0D3;
+    --md-sys-color-on-secondary: #3A2C3A;
+    --md-sys-color-secondary-container: #514251;
+    --md-sys-color-on-secondary-container: #F2DCF0;
+
+    --md-sys-color-tertiary: #95D4C2;
+    --md-sys-color-on-tertiary: #00382D;
+    --md-sys-color-tertiary-container: #135547;
+    --md-sys-color-on-tertiary-container: #B0F0DE;
+
+    --md-sys-color-error: #FFB4AB;
+    --md-sys-color-on-error: #690005;
+    --md-sys-color-error-container: #93000A;
+    --md-sys-color-on-error-container: #FFDAD6;
+
+    --md-sys-color-warning: #FFB870;
+    --md-sys-color-warning-container: #6A3B00;
+    --md-sys-color-on-warning-container: #FFDCBE;
+
+    --md-sys-color-background: #221D22;
+    --md-sys-color-on-background: #ECE2E9;
+    --md-sys-color-surface: #221D22;
+    --md-sys-color-on-surface: #ECE2E9;
+    --md-sys-color-on-surface-variant: #CFC3CD;
+
+    --md-sys-color-surface-container-lowest: #272228;
+    --md-sys-color-surface-container-low: #2C262D;
+    --md-sys-color-surface-container: #322B33;
+    --md-sys-color-surface-container-high: #3B333C;
+    --md-sys-color-surface-container-highest: #453C46;
+
+    --md-sys-color-outline: #988D97;
+    --md-sys-color-outline-variant: #514750;
+}
